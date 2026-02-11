@@ -1,0 +1,143 @@
+@extends('layouts.app')
+
+@section('title', 'Tambah Jadwal')
+@section('page-title', 'Tambah Jadwal Pelajaran')
+
+@section('content')
+
+    <div class="max-w-3xl">
+        <form action="{{ route('jadwal.store') }}" method="POST">
+            @csrf
+
+            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Kelas <span
+                                class="text-red-500">*</span></label>
+                        <select name="kelas_id"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm @error('kelas_id') border-red-500 @enderror"
+                            required>
+                            <option value="">Pilih Kelas</option>
+                            @foreach ($kelas as $k)
+                                <option value="{{ $k->kelas_id }}" {{ old('kelas_id') == $k->kelas_id ? 'selected' : '' }}>
+                                    {{ $k->nama_kelas }}</option>
+                            @endforeach
+                        </select>
+                        @error('kelas_id')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Mata Pelajaran <span
+                                class="text-red-500">*</span></label>
+                        <select name="mapel_id"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm @error('mapel_id') border-red-500 @enderror"
+                            required>
+                            <option value="">Pilih Mata Pelajaran</option>
+                            @foreach ($mataPelajaran as $m)
+                                <option value="{{ $m->mapel_id }}" {{ old('mapel_id') == $m->mapel_id ? 'selected' : '' }}>
+                                    {{ $m->nama_mapel }}</option>
+                            @endforeach
+                        </select>
+                        @error('mapel_id')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Pengajar <span
+                                class="text-red-500">*</span></label>
+                        <select name="user_id"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm @error('user_id') border-red-500 @enderror"
+                            required>
+                            <option value="">Pilih Pengajar</option>
+                            @foreach ($pengajar as $p)
+                                <option value="{{ $p->user_id }}" {{ old('user_id') == $p->user_id ? 'selected' : '' }}>
+                                    {{ $p->nama }}</option>
+                            @endforeach
+                        </select>
+                        @error('user_id')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Hari <span
+                                class="text-red-500">*</span></label>
+                        <select name="hari"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm @error('hari') border-red-500 @enderror"
+                            required>
+                            <option value="">Pilih Hari</option>
+                            <option value="Senin" {{ old('hari') == 'Senin' ? 'selected' : '' }}>Senin</option>
+                            <option value="Selasa" {{ old('hari') == 'Selasa' ? 'selected' : '' }}>Selasa</option>
+                            <option value="Rabu" {{ old('hari') == 'Rabu' ? 'selected' : '' }}>Rabu</option>
+                            <option value="Kamis" {{ old('hari') == 'Kamis' ? 'selected' : '' }}>Kamis</option>
+                            <option value="Jumat" {{ old('hari') == 'Jumat' ? 'selected' : '' }}>Jumat</option>
+                            <option value="Sabtu" {{ old('hari') == 'Sabtu' ? 'selected' : '' }}>Sabtu</option>
+                            <option value="Minggu" {{ old('hari') == 'Minggu' ? 'selected' : '' }}>Minggu</option>
+                        </select>
+                        @error('hari')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Jam Mulai <span
+                                class="text-red-500">*</span></label>
+                        <input type="time" name="jam_mulai" value="{{ old('jam_mulai') }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm @error('jam_mulai') border-red-500 @enderror"
+                            required>
+                        @error('jam_mulai')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Jam Selesai <span
+                                class="text-red-500">*</span></label>
+                        <input type="time" name="jam_selesai" value="{{ old('jam_selesai') }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm @error('jam_selesai') border-red-500 @enderror"
+                            required>
+                        @error('jam_selesai')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Ruangan</label>
+                        <input type="text" name="ruangan" value="{{ old('ruangan') }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
+                            placeholder="Contoh: Ruang A1">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <select name="status"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm">
+                            <option value="aktif" {{ old('status', 'aktif') == 'aktif' ? 'selected' : '' }}>Aktif</option>
+                            <option value="nonaktif" {{ old('status') == 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="mt-6 flex justify-between items-center pt-4 border-t border-gray-200">
+                    <a href="{{ route('jadwal.index') }}"
+                        class="px-4 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition">
+                        <i class="fas fa-arrow-left mr-2"></i>Kembali
+                    </a>
+                    <button type="submit"
+                        class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
+                        <i class="fas fa-save mr-2"></i>Simpan Jadwal
+                    </button>
+                </div>
+
+            </div>
+
+        </form>
+    </div>
+
+@endsection
