@@ -6,12 +6,27 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use App\Models\Pengaturan;
 
 class AuthController extends Controller
 {
     public function showLogin()
     {
-        return view('auth.login');
+        $pengaturan = Pengaturan::first();
+
+        // Jika belum ada pengaturan, buat default
+        if (!$pengaturan) {
+            $pengaturan = Pengaturan::create([
+                'nama_pesantren' => 'Pesantren Ruuhul Qur\'an Mumtaz',
+                'alamat' => 'Kp. Cilengkrang 1 No.des, RT.01/03, Cilengkrang, Kec. Cilengkrang, Kab. Bandung, Jawa Barat',
+                'telepon' => '022-1234567',
+                'email' => 'info@rqm.ac.id',
+                'tahun_ajaran' => '2024/2025',
+                'semester' => 'Genap',
+            ]);
+        }
+
+        return view('auth.login', compact('pengaturan'));
     }
 
     public function login(Request $request)

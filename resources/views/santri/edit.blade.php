@@ -5,46 +5,50 @@
 
 @section('content')
 
-    <div class="max-w-4xl">
-
+    <div class="max-w-4xl mx-auto">
         <form action="{{ route('santri.update', $santri->santri_id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
-            <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 sm:p-8">
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                    <!-- NIS -->
+                <div class="mb-6 pb-6 border-b border-gray-100 flex items-center justify-between">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">NIS <span
+                        <h3 class="text-lg font-bold text-gray-900">Edit Biodata</h3>
+                        <p class="text-sm text-gray-500">Perbarui informasi santri.</p>
+                    </div>
+                    <span
+                        class="px-3 py-1 rounded-full text-xs font-bold uppercase {{ $santri->status == 'aktif' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
+                        {{ $santri->status }}
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">NIS <span
                                 class="text-red-500">*</span></label>
                         <input type="text" name="nis" value="{{ old('nis', $santri->nis) }}"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm @error('nis') border-red-500 @enderror"
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-200 focus:border-green-500 transition-all text-sm @error('nis') border-red-500 @enderror"
                             required>
                         @error('nis')
                             <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Nama Lengkap -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap <span
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Lengkap <span
                                 class="text-red-500">*</span></label>
                         <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap', $santri->nama_lengkap) }}"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm @error('nama_lengkap') border-red-500 @enderror"
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-200 focus:border-green-500 transition-all text-sm @error('nama_lengkap') border-red-500 @enderror"
                             required>
-                        @error('nama_lengkap')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
                     </div>
 
-                    <!-- Jenis Kelamin -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Kelamin <span
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Jenis Kelamin <span
                                 class="text-red-500">*</span></label>
                         <select name="jenis_kelamin"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm @error('jenis_kelamin') border-red-500 @enderror"
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-200 focus:border-green-500 transition-all text-sm"
                             required>
                             <option value="L"
                                 {{ old('jenis_kelamin', $santri->jenis_kelamin) === 'L' ? 'selected' : '' }}>Laki-laki
@@ -53,42 +57,30 @@
                                 {{ old('jenis_kelamin', $santri->jenis_kelamin) === 'P' ? 'selected' : '' }}>Perempuan
                             </option>
                         </select>
-                        @error('jenis_kelamin')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
                     </div>
 
-                    <!-- Tempat Lahir -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Tempat Lahir <span
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Tempat Lahir <span
                                 class="text-red-500">*</span></label>
                         <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir', $santri->tempat_lahir) }}"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm @error('tempat_lahir') border-red-500 @enderror"
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-200 focus:border-green-500 transition-all text-sm"
                             required>
-                        @error('tempat_lahir')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
                     </div>
 
-                    <!-- Tanggal Lahir -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Lahir <span
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Tanggal Lahir <span
                                 class="text-red-500">*</span></label>
                         <input type="date" name="tanggal_lahir"
                             value="{{ old('tanggal_lahir', $santri->tanggal_lahir->format('Y-m-d')) }}"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm @error('tanggal_lahir') border-red-500 @enderror"
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-200 focus:border-green-500 transition-all text-sm"
                             required>
-                        @error('tanggal_lahir')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
                     </div>
 
-                    <!-- Kelas -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Kelas <span
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Kelas <span
                                 class="text-red-500">*</span></label>
                         <select name="kelas_id"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm @error('kelas_id') border-red-500 @enderror"
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-200 focus:border-green-500 transition-all text-sm"
                             required>
                             @foreach ($kelas as $item)
                                 <option value="{{ $item->kelas_id }}"
@@ -97,90 +89,76 @@
                                 </option>
                             @endforeach
                         </select>
-                        @error('kelas_id')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
                     </div>
 
-                    <!-- Nama Wali -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Wali</label>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Nama Wali</label>
                         <input type="text" name="nama_wali" value="{{ old('nama_wali', $santri->nama_wali) }}"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm @error('nama_wali') border-red-500 @enderror">
-                        @error('nama_wali')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-200 focus:border-green-500 transition-all text-sm">
                     </div>
 
-                    <!-- Telepon Wali -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Telepon Wali</label>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Telepon Wali</label>
                         <input type="text" name="telepon_wali" value="{{ old('telepon_wali', $santri->telepon_wali) }}"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm @error('telepon_wali') border-red-500 @enderror">
-                        @error('telepon_wali')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-200 focus:border-green-500 transition-all text-sm">
                     </div>
 
                 </div>
 
-                <!-- Alamat -->
-                <div class="mt-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Alamat</label>
+                <div class="mt-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Alamat Lengkap</label>
                     <textarea name="alamat" rows="3"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm @error('alamat') border-red-500 @enderror">{{ old('alamat', $santri->alamat) }}</textarea>
-                    @error('alamat')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
+                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-200 focus:border-green-500 transition-all text-sm">{{ old('alamat', $santri->alamat) }}</textarea>
                 </div>
 
-                <!-- Foto -->
-                <div class="mt-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Foto</label>
-                    @if ($santri->foto)
-                        <div class="mb-2">
-                            <img src="{{ asset('storage/santri/' . $santri->foto) }}" alt="Foto Santri"
-                                class="w-24 h-24 object-cover rounded-lg border border-gray-300">
-                            <p class="text-xs text-gray-500 mt-1">Foto saat ini</p>
+                <div class="mt-6 space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Foto Santri</label>
+                        <div class="flex items-start space-x-6">
+                            @if ($santri->foto)
+                                <div class="flex-shrink-0">
+                                    <img src="{{ asset('storage/santri/' . $santri->foto) }}"
+                                        class="w-24 h-24 object-cover rounded-xl border-2 border-green-100 shadow-sm">
+                                </div>
+                            @endif
+                            <div class="flex-1">
+                                <input type="file" name="foto" accept="image/*"
+                                    class="block w-full text-sm text-gray-500
+                                    file:mr-4 file:py-2 file:px-4
+                                    file:rounded-full file:border-0
+                                    file:text-sm file:font-semibold
+                                    file:bg-green-50 file:text-green-700
+                                    hover:file:bg-green-100 transition-colors">
+                                <p class="text-xs text-gray-500 mt-2">Upload file baru untuk mengganti foto lama.</p>
+                            </div>
                         </div>
-                    @endif
-                    <input type="file" name="foto" accept="image/*"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm @error('foto') border-red-500 @enderror">
-                    <p class="text-xs text-gray-500 mt-1">Kosongkan jika tidak ingin mengubah foto. Format: JPG, PNG.
-                        Maksimal 2MB</p>
-                    @error('foto')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Status Santri</label>
+                        <select name="status"
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-200 focus:border-green-500 transition-all text-sm">
+                            <option value="aktif" {{ old('status', $santri->status) === 'aktif' ? 'selected' : '' }}>Aktif
+                            </option>
+                            <option value="nonaktif" {{ old('status', $santri->status) === 'nonaktif' ? 'selected' : '' }}>
+                                Nonaktif</option>
+                        </select>
+                    </div>
                 </div>
 
-                <!-- Status -->
-                <div class="mt-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                    <select name="status"
-                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                        <option value="aktif" {{ old('status', $santri->status) === 'aktif' ? 'selected' : '' }}>Aktif
-                        </option>
-                        <option value="nonaktif" {{ old('status', $santri->status) === 'nonaktif' ? 'selected' : '' }}>
-                            Nonaktif</option>
-                    </select>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="mt-6 flex justify-between items-center pt-4 border-t border-gray-200">
+                <div class="mt-8 flex justify-end items-center space-x-3 pt-6 border-t border-gray-100">
                     <a href="{{ route('santri.index') }}"
-                        class="px-4 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition">
-                        <i class="fas fa-arrow-left mr-2"></i>Kembali
+                        class="px-5 py-2.5 border border-gray-300 text-gray-700 text-sm font-medium rounded-xl hover:bg-green-50 hover:text-green-700 hover:border-green-200 transition-colors">
+                        Batal
                     </a>
                     <button type="submit"
-                        class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
-                        <i class="fas fa-save mr-2"></i>Update Data
+                        class="px-6 py-2.5 bg-gradient-to-r from-green-600 to-yellow-500 hover:from-green-700 hover:to-yellow-600 text-white text-sm font-medium rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all">
+                        <i class="fas fa-save mr-2"></i>Simpan Perubahan
                     </button>
                 </div>
 
             </div>
-
         </form>
-
     </div>
 
 @endsection

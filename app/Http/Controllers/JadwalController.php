@@ -16,20 +16,25 @@ class JadwalController extends Controller
         $user = Auth::user();
 
         if ($user->role === 'pengurus') {
+            // Pengurus melihat SEMUA jadwal
             $jadwal = Jadwal::with(['kelas', 'mataPelajaran', 'pengajar'])
-                ->orderBy('hari')
+                ->orderBy('hari', 'desc') // Sesuaikan urutan hari jika perlu mapping
                 ->orderBy('jam_mulai')
                 ->paginate(15);
         } else {
+            // Pengajar HANYA melihat jadwal miliknya
             $jadwal = Jadwal::with(['kelas', 'mataPelajaran'])
                 ->where('user_id', $user->user_id)
-                ->orderBy('hari')
+                ->orderBy('hari', 'desc')
                 ->orderBy('jam_mulai')
                 ->paginate(15);
         }
 
         return view('jadwal.index', compact('jadwal'));
     }
+
+    // --- FUNGSI DI BAWAH INI HANYA UNTUK PENGURUS ---
+    // Pastikan di Routes sudah di-wrap middleware ['role:pengurus']
 
     public function create()
     {
@@ -92,7 +97,6 @@ class JadwalController extends Controller
     {
         $jadwal = Jadwal::findOrFail($id);
 
-        // Cek apakah jadwal sudah memiliki data absensi
         if ($jadwal->absensi()->count() > 0) {
             return redirect()->route('jadwal.index')->with('error', 'Tidak dapat menghapus jadwal yang sudah memiliki data absensi!');
         }

@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Absensi;
+use App\Models\Kelas;
 use App\Models\Jadwal;
 use App\Models\Santri;
+use App\Models\Absensi;
+use App\Models\Pengaturan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class AbsensiController extends Controller
@@ -16,14 +18,20 @@ class AbsensiController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role === 'pengurus') {
+        if ($user->role === 'pengajar') {
+            // PERBAIKAN: Pengajar HANYA melihat jadwal miliknya yang aktif
             $jadwal = Jadwal::with(['kelas', 'mataPelajaran', 'pengajar'])
+                ->where('user_id', $user->user_id) // Filter by User ID Pengajar
                 ->where('status', 'aktif')
+                ->orderBy('hari')
+                ->orderBy('jam_mulai')
                 ->get();
         } else {
-            $jadwal = Jadwal::with(['kelas', 'mataPelajaran'])
-                ->where('user_id', $user->user_id)
+            // Pengurus bisa melihat SEMUA jadwal aktif (untuk monitoring atau input darurat)
+            $jadwal = Jadwal::with(['kelas', 'mataPelajaran', 'pengajar'])
                 ->where('status', 'aktif')
+                ->orderBy('hari')
+                ->orderBy('jam_mulai')
                 ->get();
         }
 
@@ -32,28 +40,39 @@ class AbsensiController extends Controller
 
     public function input($jadwal_id)
     {
-        $jadwal = Jadwal::with(['kelas.santri', 'mataPelajaran', 'pengajar'])->findOrFail($jadwal_id);
+        $user = Auth::user();
+        $jadwal = Jadwal::with(['kelas.santri' => function ($q) {
+            $q->where('status', 'aktif')->orderBy('nama_lengkap');
+        }, 'mataPelajaran', 'pengajar'])->findOrFail($jadwal_id);
+
+        // SECURITY CHECK: Pastikan pengajar hanya bisa akses jadwalnya sendiri
+        if ($user->role === 'pengajar' && $jadwal->user_id != $user->user_id) {
+            return redirect()->route('absensi.index')->with('error', 'Anda tidak memiliki akses ke jadwal ini.');
+        }
+
         $today = date('Y-m-d');
 
         // Cek apakah sudah ada absensi hari ini
-        $absensiExist = Absensi::where('jadwal_id', $jadwal_id)
+        $absensi = Absensi::where('jadwal_id', $jadwal_id)
             ->where('tanggal', $today)
-            ->exists();
-
-        if ($absensiExist) {
-            $absensi = Absensi::where('jadwal_id', $jadwal_id)
-                ->where('tanggal', $today)
-                ->get()
-                ->keyBy('santri_id');
-        } else {
-            $absensi = collect();
-        }
+            ->get()
+            ->keyBy('santri_id');
 
         return view('absensi.input', compact('jadwal', 'absensi', 'today'));
     }
 
     public function store(Request $request, $jadwal_id)
     {
+        $user = Auth::user();
+
+        // Cek Jadwal dulu sebelum validasi
+        $jadwal = Jadwal::findOrFail($jadwal_id);
+
+        // SECURITY CHECK: Validasi lagi saat submit form
+        if ($user->role === 'pengajar' && $jadwal->user_id != $user->user_id) {
+            return abort(403, 'Akses Ditolak');
+        }
+
         $request->validate([
             'tanggal' => 'required|date',
             'status_kehadiran' => 'required|array',
@@ -61,7 +80,6 @@ class AbsensiController extends Controller
             'keterangan' => 'nullable|array',
         ]);
 
-        $user = Auth::user();
         $tanggal = $request->tanggal;
 
         DB::beginTransaction();
@@ -76,7 +94,7 @@ class AbsensiController extends Controller
                     [
                         'status_kehadiran' => $status,
                         'keterangan' => $request->keterangan[$santri_id] ?? null,
-                        'user_id' => $user->user_id,
+                        'user_id' => $user->user_id, // Mencatat siapa yang menginput
                     ]
                 );
             }
@@ -91,7 +109,12 @@ class AbsensiController extends Controller
 
     public function laporan()
     {
-        return view('absensi.laporan');
+        // Ambil data untuk dropdown filter di halaman Form
+        $kelas = Kelas::all();
+        $santri = Santri::where('status', 'aktif')->orderBy('nama_lengkap')->get();
+
+        // Tampilkan Halaman Form Filter
+        return view('absensi.laporan', compact('kelas', 'santri'));
     }
 
     public function generateLaporan(Request $request)
@@ -115,10 +138,12 @@ class AbsensiController extends Controller
             });
         }
 
-        $absensi = $query->get();
+        $absensi = $query->orderBy('tanggal', 'asc')->get();
+        $pengaturan = Pengaturan::first();
 
-        // Generate PDF
-        $pdf = PDF::loadView('absensi.laporan_pdf', compact('absensi', 'request'));
-        return $pdf->download('laporan-absensi-' . date('YmdHis') . '.pdf');
+        $pdf = PDF::loadView('absensi.laporan_pdf', compact('absensi', 'request', 'pengaturan'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->stream('laporan-absensi.pdf');
     }
 }
